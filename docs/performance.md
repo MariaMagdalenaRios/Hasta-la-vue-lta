@@ -32,7 +32,18 @@
 
 ## Budgeten
 
-*Vad som står i `lighthouserc.json` under `assert`, i ord: vilka gränser, och varför just de. Vilka är `error` (stoppar en merge) och vilka är `warn`? Länk till en pipelinekörning där budgeten sa nej.*
+JavaScript: max 100 000 byte (`error`). Den gränsen var avsiktligt satt under appens faktiska storlek för att verifiera att budgeten stoppar en merge.
+
+Totala resurser: max 300 000 byte (`error`).
+CLS: max 0,1 (`error`).
+LCP: max 2 500 ms (`warn`).
+
+Den första körningen visade att JavaScript-storleken överskred gränsen på samtliga tre sidor:
+- Startsidan: 142 872 byte
+- En guide: 145 173 byte
+- Guidelistan: 146 776 byte
+
+[Se den misslyckade Performance-körningen](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/actions/runs/46302093341).
 
 ## Det vi lät vara
 
