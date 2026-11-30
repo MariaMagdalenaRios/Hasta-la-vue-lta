@@ -1,3 +1,5 @@
+# Utpost – CI (M1, utbyggd i M4, M5, M6, M7, M8, M10)
+# M10: jobbet Prestanda mäter den körande appen med Lighthouse och jämför med budgeten i lighthouserc.json.
 name: CI
 
 on:
@@ -201,58 +203,48 @@ jobs:
         if: always()
         run: docker compose down -v
 
-  # M10: the performance budget, a test like the others, but it measures weight and time instead of
-  # right and wrong. The job starts the whole app as in Säkerhet (the same images that are deployed,
-  # behind nginx), runs Lighthouse against the start page, a guide and the guide list (npm run perf,
-  # three runs per page) and compares with the limits in lighthouserc.json. A broken "error" limit
-  # fails the job; a "warn" limit only prints a warning. Sizes (bytes over the network) are the same
-  # every run and may block a merge. Time (LCP) depends on the runner, so it only warns.
-  # The reports are uploaded as an artifact. Red here blocks merge (branch protection requires "Prestanda").
+  # M10: prestandabudgeten – ett test som alla andra, fast det mäter vikt och tid i stället för rätt och fel.
+  # Jobbet startar hela appen som i compose (samma image som deployas, bakom nginx), kör Lighthouse mot
+  # startsidan, en guide och en tur (npm run perf, tre körningar per sida) och jämför med gränserna i
+  # lighthouserc.json. En gräns med "error" som bryts gör jobbet rött, en med "warn" skriver bara en varning.
+  # Storlekarna (byte över nätet) är samma i varje körning och får stoppa en merge. Tiden (LCP) beror på
+  # maskinen jobbet råkar få – den varnar bara. Rapporterna laddas upp som artefakt.
+  # Rött här blockerar merge (branch protection kräver "Prestanda").
   performance:
     name: Prestanda
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-
+    # Samma compose-rad som jobbet Säkerhet (M10 steg 2).
     env:
-      # Same compose setup as Säkerhet.
       COMPOSE_PROJECT_NAME: hlv
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Build and start the services
+      - name: Bygg imagerna och starta appen (compose)
         run: docker compose up -d --build --wait
 
-      # perf.mjs waits for /api/health itself. It needs no node_modules: Lighthouse CI comes
-      # through npx and Chrome is already on the runner. Three runs per page, the median counts.
-      - name: Measure the start page, a guide and the guide list
+      # Skriptet väntar själv tills API:et har seedat och svarar. Det behöver inga node_modules:
+      # Lighthouse CI hämtas med npx, och Chrome finns redan på runnern.
+      - name: Mät – Lighthouse mot startsidan, en guide och en tur
         run: npm run perf -- --runs 3
 
-      - name: Check the budget in lighthouserc.json
+      - name: Budgeten – gränserna i lighthouserc.json
         run: npx --yes @lhci/cli@0.16.1 assert
 
-      - name: Upload the Lighthouse reports
+      - name: Spara rapporterna
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-reports
+          name: lighthouse-rapporter
           path: .lighthouseci
-          include-hidden-files: true # the folder starts with a dot; without this nothing is uploaded
+          include-hidden-files: true   # mappen börjar med punkt – utan den här raden laddas ingenting upp
           retention-days: 7
 
-      - name: Show service logs on failure
+      - name: Loggar från appen (bara om något gick fel)
         if: failure()
-        run: docker compose logs --no-color --tail=50 api client
-
-      - name: Stop the services
-        if: always()
-        run: docker compose down -v
+        run: docker compose logs --tail 50 api client
 
   image:
     name: Image

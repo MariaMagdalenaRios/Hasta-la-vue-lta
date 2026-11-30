@@ -32,18 +32,20 @@
 
 ## Budgeten
 
-JavaScript: max 100 000 byte (`error`). Den gränsen var avsiktligt satt under appens faktiska storlek för att verifiera att budgeten stoppar en merge.
+Fyra gränser i `lighthouserc.json`, som gäller varje mätt sida. Jobbet Prestanda kör dem på varje PR, och branch protection kräver att det är grönt.
 
-Totala resurser: max 300 000 byte (`error`).
-CLS: max 0,1 (`error`).
-LCP: max 2 500 ms (`warn`).
+| Gräns | Värde | Nivå | Varför |
+|---|---|---|---|
+| `resource-summary:script:size` | 150 000 byte JavaScript | error | Strax över vårt största före-värde, 146 776 byte (guidelistan). Samma som labbets gräns. Byte är samma i varje körning, så en ökning betyder att någon lagt till kod |
+| `total-byte-weight` | 180 000 byte totalt | error | Strax över vårt största före-värde, ca 173 000 byte (guidelistan). Labbets 300 000 var nästan dubbelt så mycket och hade släppt igenom en stor ökning |
+| `cumulative-layout-shift` | 0,1 | error | Ett hopp på sidan syns för alla. Vi ligger på 0 |
+| `largest-contentful-paint` | 2 500 ms | warn | Tiden är en modell som beror på maskinen jobbet får: guidelistan gav 2,3 s och 2,6 s med samma kod. Som error skulle jobbet bli rött av slumpen |
 
-Den första körningen visade att JavaScript-storleken överskred gränsen på samtliga tre sidor:
-- Startsidan: 142 872 byte
-- En guide: 145 173 byte
-- Guidelistan: 146 776 byte
+Labbets gränser (300 000 byte totalt, 150 000 byte JavaScript) stoppade inte vårt Utpost: labbappen var tung av bilder, vår har inga. För att se budgeten säga nej satte vi JavaScript-gränsen tillfälligt till 100 000 byte, under vår faktiska storlek.
 
-[Se den misslyckade Performance-körningen](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/actions/runs/46302093341).
+Budgeten sa nej: [röd körning av jobbet Prestanda](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/actions/runs/46302093341) (`a967fc7`). JavaScript-gränsen bröts på alla tre sidorna: startsidan 142 872 byte, en guide 145 173 byte, guidelistan 146 776 byte.
+
+Budgeten sa ja: med gränserna strax över före-värdena är jobbet grönt.
 
 ## Det vi lät vara
 
