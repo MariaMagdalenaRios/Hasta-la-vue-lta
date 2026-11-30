@@ -8,6 +8,15 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    # M10: compress text responses. JavaScript, CSS, JSON (GraphQL) and SVG went over the
+    # network uncompressed: the main bundle was 142 kB, gzipped about 50 kB.
+    gzip on;
+    gzip_comp_level 5;
+    gzip_min_length 1024;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
     # REST → backend (no trailing slash on proxy_pass keeps the /api/ prefix)
     location /api/ {
         include /etc/nginx/snippets/security-headers.conf;
