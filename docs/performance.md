@@ -22,7 +22,7 @@
 
 | # | Vad vi ändrade | Siffran vi ville flytta | Före | Efter | PR |
 |---|---|---|---|---|---|
-| 1 | Startsidans `<h1>` (LCP-elementet) ritas direkt i stället för att vänta på GraphQL-frågan `Home`. Bara antalet guider väntar på datan | LCP, startsidan | ca 2 s | ca 0,8 s | #PR |
+| 1 | Startsidans `<h1>` (LCP-elementet) ritas direkt i stället för att vänta på GraphQL-frågan `Home`. Bara antalet guider väntar på datan | LCP, startsidan | ca 2 s | ca 0,8 s | [#192](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/192) |
 | 2 | | | | | |
 | 3 | | | | | |
 
