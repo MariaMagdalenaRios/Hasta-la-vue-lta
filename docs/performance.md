@@ -1,54 +1,62 @@
-# Prestanda
+# Performance
 
-*Skrivs i M10. Siffrorna kommer ur `npm run perf`: Lighthouse mot den körande appen, som en mobil på långsamt 4G. En mätning per rad, avrundad. Ni ska kunna säga vad ni ändrade, vilken siffra det flyttade och hur mycket – inte mäta samma sak fem gånger.*
+The figures come from `npm run perf`: Lighthouse measures the built application behind nginx using a mobile profile on slow 4G. Each "before" value is one measurement per page. Each "after" value is the median of three runs per page.
 
-## Före
+## Before
 
-*Klistra in tabellen från `npm run perf -- --fore`, körd innan ni ändrade något. Filen `perf-fore.json` committas.*
+The baseline was saved in `perf-fore.json` before the optimizations began.
 
-| Sida | LCP | CLS | JavaScript | Bilder | Totalt |
+| Page | LCP | CLS | JavaScript | Images | Total |
 |---|---|---|---|---|---|
-| Startsidan | 1,8 s | 0 | 140 kB | 0 kB | 155 kB |
-| En guide | 2,1 s | 0 | 142 kB | 0 kB | 153 kB |
-| Guidelistan | 2,3 s | 0 | 143 kB | 0 kB | 163 kB |
+| Start page | 1.8 s | 0 | 140 kB | 0 kB | 155 kB |
+| Guide | 2.1 s | 0 | 142 kB | 0 kB | 153 kB |
+| Guide list | 2.3 s | 0 | 143 kB | 0 kB | 163 kB |
 
-*Raderna är de som står i `perf-fore.json`. Mätt på `/`, `/guider/<första guidens slug>` och `/guides`. `/turer/1` kräver inloggning och skickar till `/login`, så guidelistan mäts i stället. Tiderna är en modell och varierar, vikterna gör det inte.*
+These are the values in `perf-fore.json`, measured on `/`, `/guider/<first-guide-slug>`, and `/guides`. `/turer/1` requires authentication and redirects to `/login`, so the guide list is measured instead. The timings are modeled values and vary between runs; the byte weights do not.
 
-**Vad som är LCP-elementet på startsidan:** rubriken `<h1>Hitta din nästa tur</h1>` (`div#app > div > section.hero > h1`, hämtad ur Lighthouse-rapporten). Inget annat än text, ingen bild. Innan den kan ritas måste `index.html` ha hämtats, JavaScript-bundeln (ca 140 kB) ha hämtats och körts så att Vue monterar appen, och GraphQL-frågan `Home` ha svarat: i `HomeView.vue` visas bara "Laddar…" tills `data` finns, och `<h1>` ligger först i den grenen. Servern skickar en tom `<div id="app">`, så inget av detta kan ske före JavaScriptet.
+**The LCP element on the start page:** the `<h1>Hitta din nästa tur</h1>` heading (`div#app > div > section.hero > h1`, identified in the Lighthouse report). It is text only; there is no image. Before it could be painted, the browser had to fetch `index.html`, download and execute the JavaScript bundle (about 140 kB), mount the Vue application, and receive the `Home` GraphQL response. In the original implementation, `HomeView.vue` displayed only “Laddar…” until `data` existed, and the `<h1>` was inside that branch. The server sends an empty `<div id="app">`, so none of that could happen before JavaScript loaded.
 
-## Optimeringarna
+## Optimizations
 
-*Minst tre. En rad per ändring, mätt direkt efter den. "Siffran" är den ni ville flytta, inte alla.*
+Three focused changes were measured individually. Each row shows the metric the change was intended to improve.
 
-| # | Vad vi ändrade | Siffran vi ville flytta | Före | Efter | PR |
+| # | What changed | Metric targeted | Before | After | PR |
 |---|---|---|---|---|---|
-| 1 | Startsidans `<h1>` (LCP-elementet) ritas direkt i stället för att vänta på GraphQL-frågan `Home`. Bara antalet guider väntar på datan | LCP, startsidan | ca 2 s | ca 0,8 s | [#192](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/192) |
-| 2 | gzip i nginx för JavaScript, CSS, JSON och SVG (servern skickade allt okomprimerat, ingen `Content-Encoding`) | JavaScript, alla sidor | 140 / 142 / 143 kB | 51 / 53 / 55 kB (−62–64 %) | [#193](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/193) |
-| 3 | | | | | |
+| 1 | The start page `<h1>` (the LCP element) renders immediately instead of waiting for the `Home` GraphQL query. Only the guide count waits for data | Start page LCP | about 2 s | about 0.8 s | [#192](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/192) |
+| 2 | nginx serves gzip-compressed JavaScript, CSS, JSON, and SVG (the server previously sent all of these uncompressed with no `Content-Encoding`) | JavaScript on every page | 140 / 142 / 143 kB | 51 / 53 / 55 kB (−62–64%) | [#193](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/193) |
+| 3 | GraphQL responses are also compressed when the client requests `application/graphql-response+json` with gzip | GraphQL response size | 7,466 bytes | 1,184 bytes (−84%) | [#193](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/193) |
 
-## Efter
+## After
 
-*Tabellen från den sista `npm run perf`, med procenten mot före-värdet.*
+Measured on 2026-12-01 against the built client image behind nginx using `npm run perf -- --runs 3`. The table shows the median of three Lighthouse runs per page, with percentage changes relative to `perf-fore.json`.
 
-## Budgeten
+| Page | LCP | CLS | JavaScript | Images | Total |
+|---|---|---|---|---|---|
+| Start page | 1.4 s (−22%) | 0 | 51 kB (−64%) | 0 kB | 61 kB (−61%) |
+| Guide | 1.7 s (−19%) | 0 | 53 kB (−63%) | 0 kB | 62 kB (−59%) |
+| Guide list | 1.8 s (−22%) | 0 | 55 kB (−62%) | 0 kB | 65 kB (−60%) |
 
-Fyra gränser i `lighthouserc.json`, som gäller varje mätt sida. Jobbet Prestanda kör dem på varje PR, och branch protection kräver att det är grönt.
+JavaScript transferred over the network decreased from 140–143 kB to 51–55 kB. Total transfer size decreased from 153–163 kB to 61–65 kB. The start page LCP decreased from 1.8 s to 1.4 s because the heading no longer waits for GraphQL and both JavaScript and data are compressed.
 
-| Gräns | Värde | Nivå | Varför |
+## Budget
+
+`lighthouserc.json` defines four limits that apply to every measured page. The Performance job runs them on every PR, and branch protection requires the job to pass.
+
+| Limit | Value | Level | Rationale |
 |---|---|---|---|
-| `resource-summary:script:size` | 150 000 byte JavaScript | error | Strax över vårt största före-värde, 146 776 byte (guidelistan). Samma som labbets gräns. Byte är samma i varje körning, så en ökning betyder att någon lagt till kod |
-| `total-byte-weight` | 180 000 byte totalt | error | Strax över vårt största före-värde, ca 173 000 byte (guidelistan). Labbets 300 000 var nästan dubbelt så mycket och hade släppt igenom en stor ökning |
-| `cumulative-layout-shift` | 0,1 | error | Ett hopp på sidan syns för alla. Vi ligger på 0 |
-| `largest-contentful-paint` | 2 500 ms | warn | Tiden är en modell som beror på maskinen jobbet får: guidelistan gav 2,3 s och 2,6 s med samma kod. Som error skulle jobbet bli rött av slumpen |
+| `resource-summary:script:size` | 58,000 bytes of JavaScript | error | The largest optimized value is 55,868 bytes on the guide list. The limit is 2,132 bytes above it, about 3.8%, so a new JavaScript bundle or an unnecessary dependency stops the PR |
+| `total-byte-weight` | 70,000 bytes total | error | The largest optimized value is 66,791 bytes on the guide list. The limit is 3,209 bytes above it, about 4.8%, leaving room for small HTML/CSS changes without allowing a new large resource |
+| `cumulative-layout-shift` | 0.1 | error | A page jump is visible to every user. We currently measure 0 |
+| `largest-contentful-paint` | 2,500 ms | warn | Timing is a model that varies with the CI machine. The latest three runs produced 1.4–1.8 s, but an individual CI run can differ. Making it an error could fail without a code regression |
 
-Labbets gränser (300 000 byte totalt, 150 000 byte JavaScript) stoppade inte vårt Utpost: labbappen var tung av bilder, vår har inga. För att se budgeten säga nej satte vi JavaScript-gränsen tillfälligt till 100 000 byte, under vår faktiska storlek.
+Transferred byte sizes were identical across all nine Lighthouse runs, which is why the weight limits can be hard `error` assertions. LCP only uses a `warn` assertion. CLS remains stable at 0 and stays an `error`.
 
-Budgeten sa nej: [röd körning av jobbet Prestanda](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/actions/runs/46302093341) (`a967fc7`). JavaScript-gränsen bröts på alla tre sidorna: startsidan 142 872 byte, en guide 145 173 byte, guidelistan 146 776 byte.
+There was no performance budget before M10. The lab limits (300,000 bytes total and 150,000 bytes of JavaScript) would have allowed roughly twice what the optimized application uses. The first project limits were set just above the before values and produced a verified failing CI run. Now that the optimizations are complete, the limits sit just above the application’s actual optimized values.
 
-Budgeten sa ja: med gränserna strax över före-värdena är jobbet grönt.
+This makes the budget a regression limit: small legitimate changes still fit, while a new large dependency or an uncompressed JavaScript bundle fails immediately.
 
-## Det vi lät vara
+## What We Left Alone
 
-*En eller två saker ni såg men inte lagade, och varför. En flaskhals man känner till och har valt att leva med är också ett beslut.*
-
-- **Bilderna:** 0 kB på alla tre sidorna (`perf-fore.json`, DevTools Network → Img visar bara `favicon.ico`). Ingen vy ritar en `<img>`, så det fanns inget att optimera där.
+- **Images:** 0 kB on all three pages (`perf-fore.json`; DevTools Network → Img shows only `favicon.ico`). No view renders an `<img>`, so there was nothing to optimize there.
+- **CSR instead of SSR:** Guides are still rendered in the client, so JavaScript must be downloaded and executed before the pages are interactive. LCP is now 1.4–1.8 s and the budget catches regressions. Adding SSR would require a different runtime and hosting model and is outside M10’s three focused optimizations.
+- **LCP as `warn`:** We chose not to make LCP a hard merge requirement. Results vary between Lighthouse runs even with the same bundle; the weight-based `error` limits catch the most common source of regressions without letting run-to-run noise block a PR.
