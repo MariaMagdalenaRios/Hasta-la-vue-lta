@@ -5,6 +5,7 @@ import type { TourDetail, PhotoUploadRequest, PhotoUploadResponse } from '@utpos
 import { get, post } from '../api'
 import { distanceKm, formatTime } from '../../lib/format'
 import { elevationGain } from '../../lib/tours'
+import ElevationProfile from '../components/ElevationProfile.vue'
 
 const route = useRoute()
 const tour = ref<TourDetail | null>(null)
@@ -70,6 +71,7 @@ const climb = computed(() => (tour.value ? elevationGain(tour.value.logs) : 0))
       {{ climb }} höjdmeter
     </p>
     <p v-if="tour.notes">{{ tour.notes }}</p>
+    <ElevationProfile :logs="tour.logs" />
 
     <h2>Lägg till bild</h2>
     <input type="file" accept="image/*" :disabled="uploading" @change="handleImageUpload" />
