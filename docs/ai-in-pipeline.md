@@ -4,11 +4,29 @@
 
 ## Vad vi kopplade in
 
-*Två eller tre meningar: vilket steg, när det körs, vad det får se och vad det får göra. Vad kostar en granskning (raden `Tokens:` i jobbets logg)?*
+We integrated an AI review workflow into GitHub Actions that runs when a pull request is opened or updated in our repository. It reviews code changes in `client/src` and `api/src`, excluding generated types in `client/src/gql`, and posts review suggestions as a pull request comment without approving or merging the PR.
+
+The actual token usage and cost have not yet been measured because the initial PR (#204) contained no changes in the reviewed code folders.
 
 ## Vad vi skickar, och till vem
 
-*Vilken kod lämnar repot när steget körs? Läs leverantörens dokumentation om hur det ni skickar lagras och används, och svara med länk och datum: sparas det, hur länge, och tränas modeller på det?*
+
+We send data to the Anthropic API using the configured model `claude-opus-5-5` through the Anthropic SDK.
+
+- `ai:review` sends the code diff, limited to the first 60,000 characters.
+- `ai:test` sends the selected source file, its path, and an optional specification.
+- `ai:fel` sends the error log, limited to the last 60,000 characters.
+
+Each request also includes a system prompt. The entire repository and database are not automatically sent. The API key is read from the `ANTHROPIC_API_KEY` environment variable. The scripts do not automatically remove sensitive information from the submitted content.
+
+According to Anthropic's commercial API documentation, inputs and outputs are normally deleted within 30 days. Exceptions include legal requirements, usage policy violations, and special agreements.
+
+API data is not used for model training by default. Exceptions include explicit feedback or opting in to model training.
+
+Sources (accessed 2026-12-06):
+
+- [Anthropic – Data retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data)
+- [Anthropic – Model training](https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training)
 
 ## Utvärderingen
 
