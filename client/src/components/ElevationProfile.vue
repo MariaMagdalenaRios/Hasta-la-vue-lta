@@ -11,9 +11,7 @@ const height = 200
 const padding = 30
 
 const elevations = computed(() =>
-  props.logs
-    .map(log => log.elevation_m)
-    .filter((value): value is number => value !== null)
+  props.logs.map((log) => log.elevation_m).filter((value): value is number => value !== null),
 )
 
 const minElevation = computed(() => Math.min(...elevations.value))
@@ -23,12 +21,14 @@ const points = computed(() => {
   const values = elevations.value
   const range = maxElevation.value - minElevation.value || 1
 
-  return values.map((value, index) => {
-    const x = padding + (index / Math.max(values.length - 1, 1)) * (width - padding * 2)
-    const y = height - padding - ((value - minElevation.value) / range) * (height - padding * 2)
+  return values
+    .map((value, index) => {
+      const x = padding + (index / Math.max(values.length - 1, 1)) * (width - padding * 2)
+      const y = height - padding - ((value - minElevation.value) / range) * (height - padding * 2)
 
-    return `${x},${y}`
-  }).join(' ')
+      return `${x},${y}`
+    })
+    .join(' ')
 })
 </script>
 
@@ -36,9 +36,7 @@ const points = computed(() => {
   <section class="elevation-profile">
     <h2>Höjdprofil</h2>
 
-    <p v-if="elevations.length === 0">
-      Inga höjddata tillgängliga.
-    </p>
+    <p v-if="elevations.length === 0">Inga höjddata tillgängliga.</p>
 
     <div v-else>
       <svg
@@ -73,10 +71,7 @@ const points = computed(() => {
         />
       </svg>
 
-      <p class="muted">
-        Lägsta höjd: {{ minElevation }} m ·
-        Högsta höjd: {{ maxElevation }} m
-      </p>
+      <p class="muted">Lägsta höjd: {{ minElevation }} m · Högsta höjd: {{ maxElevation }} m</p>
     </div>
   </section>
 </template>
