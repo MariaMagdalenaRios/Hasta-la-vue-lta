@@ -9,3 +9,7 @@ uploads
 
 # Local Claude Code worktrees
 .claude/worktrees/
+
+diff.patch
+review.md
+logg.txt
