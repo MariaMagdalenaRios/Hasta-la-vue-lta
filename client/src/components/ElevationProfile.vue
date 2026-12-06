@@ -55,7 +55,16 @@ const points = computed(() => {
           stroke="#ccc"
         />
 
+        <circle
+          v-if="elevations.length === 1"
+          :cx="padding"
+          :cy="height - padding"
+          r="4"
+          fill="#388e3c"
+        />
+
         <polyline
+          v-else
           :points="points"
           fill="none"
           stroke="#388e3c"
