@@ -45,7 +45,7 @@ const points = computed(() => {
         :viewBox="`0 0 ${width} ${height}`"
         class="chart"
         role="img"
-        aria-label="Turens höjdprofil"
+        :aria-label="`Turens höjdprofil med ${elevations.length} höjdmätningar. Lägsta höjd ${minElevation} meter, högsta höjd ${maxElevation} meter.`"
       >
         <line
           :x1="padding"
