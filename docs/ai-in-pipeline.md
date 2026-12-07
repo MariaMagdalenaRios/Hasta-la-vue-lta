@@ -48,8 +48,33 @@ Sources (accessed 2026-12-06):
 
 | | |
 |---|---|
-| Prompten | |
-| Commiten med den genererade koden, orörd | |
-| PR:en med anpassningarna | |
-| Det vi ändrade, och varför (tre saker räcker) | |
-| Det modellen gissade som inte stämde med vårt repo | |
+| Prompten | See [the prompt](#the-prompt) below, including the files the model was shown. |
+| Commiten med den genererade koden, orörd | [`a78fbad`](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/commit/a78fbadf80d003bec28c86cf770281d52572343e) |
+| PR:en med anpassningarna | [#206](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/pull/206) |
+| Det vi ändrade, och varför (tre saker räcker) | 1. **States:** a single elevation measurement is drawn as a dot, because a one-point `polyline` draws no line (`a4944bc`).<br>2. **Keyboard / screen reader:** the chart's `aria-label` now gives the number of measurements and the lowest and highest elevation, not only "Turens höjdprofil" (`6227f8d`).<br>3. **Form:** formatted with Prettier like the rest of the client (`0044007`).<br>Also: the summary text colour went from `#777` to `#767676` to meet WCAG AA, after a comment from the AI review (`110a2eb`). |
+| Det modellen gissade som inte stämde med vårt repo | We found no wrong field names or types: it used `TourLog.elevation_m` and handled `null`. It did not follow our Prettier formatting. |
+
+### The prompt
+
+```text
+Create a Vue component named `ElevationProfile.vue` for our outdoor platform Utpost.
+
+
+
+The component should display a tour's elevation profile using its recorded measurement points.
+
+
+
+Our frontend uses Vue 3, TypeScript and the Composition API.
+
+
+
+Use the existing project code provided as context:
+
+- `client/src/views/TourDetailView.vue`
+- `client/lib/tours.ts`
+- `client/src/components/GuideCard.vue`
+- The `TourLog` and `TourDetail` interfaces from `shared/src/types.ts`.
+
+Return only the complete Vue component. Do not modify other project files or introduce new dependencies.
+```
