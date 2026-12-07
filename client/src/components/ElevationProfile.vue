@@ -91,7 +91,7 @@ const points = computed(() => {
 }
 
 .muted {
-  color: #777;
+  color: #767676;
   font-size: 14px;
 }
 </style>
