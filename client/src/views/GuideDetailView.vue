@@ -79,7 +79,7 @@ const notices = computed(() => guide.value?.notices ?? [])
 
 <style scoped>
 .muted {
-  color: #777;
+  color: #767676;
   font-size: 14px;
 }
 </style>
