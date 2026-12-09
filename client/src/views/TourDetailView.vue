@@ -106,7 +106,7 @@ const climb = computed(() => (tour.value ? elevationGain(tour.value.logs) : 0))
 
 <style scoped>
 .muted {
-  color: #777;
+  color: #767676;
   font-size: 14px;
 }
 .logs {

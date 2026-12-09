@@ -115,7 +115,7 @@ const regionCount = computed(
   padding-left: 18px;
 }
 .muted {
-  color: #777;
+  color: #767676;
   font-size: 14px;
 }
 </style>
