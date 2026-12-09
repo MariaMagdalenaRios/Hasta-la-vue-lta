@@ -46,6 +46,21 @@ Points from the AI comments on our own PRs. Only #206 and #209 had code in the r
 | #209 | "Inget att anmärka på" for the same colour change in four views | Träff | The change is only four colour values. The comment is correct, but it did not check the other views that use `#777` | Nothing. We have not checked whether other `#777` colours remain outside the diff |
 | #206 | Said nothing about the missing test, or that the x axis is the measurement index and not distance | Miss | The model only sees the diff. It cannot know that the PR checklist has "Tests added" unchecked, or how uneven the log points are. It also reports only things it is sure of, so it stays quiet on design questions | A human reviewer raised both points |
 
+### Our own remarks first
+
+The baseline is in [#208 "M11: före"](https://github.com/MariaMagdalenaRios/Hasta-la-vue-lta/issues/208). We wrote remarks from the diff for #206 and #207. Nobody wrote remarks for #204 and #205 before the AI comment, so those two have no baseline.
+
+- **#206:** three remarks: the x axis is the measurement index and not distance, there are no axis values, and there is no test. The AI comment on #206 had been posted about 1.5 hours earlier (12:37 UTC, our remarks 14:04 UTC), but the author says they had not read it.
+- **#207:** three remarks: mixed Swedish and English, token cost can now be filled in, and the Prestanda budget is tight. The AI comment on #207 was only "skipped", so there was nothing to read.
+- The remarks were drafted with Claude Code from the diff, not written by hand.
+
+Comparison: the AI found the contrast problem and we did not. We found the missing test and the x axis and the AI did not. The two did not overlap, which is the best argument for keeping both.
+
+### Cost, fallback and text-only PRs
+
+- **Fallback model:** none answered. The `Tokens:` line in the three real runs shows `claude-opus-5-5`, and the job log has no `Reservmodell` line.
+- **PRs that only change text:** the review is skipped. Nothing is sent to Anthropic, so it costs nothing, and the job takes about 10 seconds. On a text-only PR the AI review is not worth anything, but it is not worth turning off either.
+
 ## Våra regler
 
 1. The author reads the AI comment before asking a teammate for review, and fixes or answers every point.
